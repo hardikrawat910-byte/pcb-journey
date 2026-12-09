@@ -1,33 +1,33 @@
-[← Back to the PCB journey](../../README.md)
+[← Back to the PCB journey](../../README.md) · [Standalone Repo: pulse-board →](https://github.com/hardikrawat910-byte/pulse-board)
 
 # Board 01: Pulse Monitor, my first PCB
 
-![First PCB](https://img.shields.io/badge/milestone-my%20first%20PCB-ff69b4) ![KiCad](https://img.shields.io/badge/KiCad-9.0-314cb0) ![Layers](https://img.shields.io/badge/board-82%20x%2049%20mm-2ea043) ![Status](https://img.shields.io/badge/status-DRC%20clean%2C%20not%20yet%20fabricated-yellowgreen)
+![First PCB](https://img.shields.io/badge/milestone-my%20first%20PCB-ff69b4) ![KiCad](https://img.shields.io/badge/KiCad-9.0-314cb0) ![Layers](https://img.shields.io/badge/board-82%20x%2049%20mm-2ea043) ![Status](https://img.shields.io/badge/status-DRC%20clean%20%26%20Wokwi%20simulated-brightgreen)
 
-This is my first PCB, designed from scratch in KiCad 9 on 12–13 October 2026. It is a carrier board that joins an **Arduino Nano**, a **MAX30102** heart-rate and SpO₂ sensor, a **0.96" SSD1306 OLED** and three navigation buttons, with an alarm LED. It is laid out for a pulse-monitor build.
+This is my first PCB, designed from scratch in KiCad 9 on 12–13 October 2026 and simulated with working firmware in Wokwi in December 2026. It is a carrier board that joins an **Arduino Nano**, a **MAX30102** heart-rate and SpO₂ sensor, a **0.96" SSD1306 OLED**, and three control buttons with an alarm/heartbeat LED.
 
 Designed by **Hardik Rawat**.
 
 ![3D render](docs/images/render_3d.png)
 
 > [!NOTE]
-> **Status: routing complete, not yet fabricated.** Every net is connected and the GND pour is filled on both layers. It is a 2-layer board. DRC passes with 0 errors. Before ordering, the main thing left is to confirm that the header pin order matches the real modules. The full list and a pre-order checklist are in [docs/design-review.md](docs/design-review.md).
+> **Status: routing complete (DRC 0 errors) & Wokwi firmware simulation verified; not yet fabricated.** Every net is connected and the GND pour is filled on both layers. It is a 2-layer board. Before ordering, the main thing left is to confirm that the header pin order matches the real modules. The full list and a pre-order checklist are in [docs/design-review.md](docs/design-review.md).
 
 ---
 
 ## What's on the board
 
-| Part | Ref | Connects to |
-| --- | --- | --- |
-| Arduino Nano v3 | A1 | Main controller, powered over its USB port |
-| MAX30102 sensor module | U1 | I²C: SDA → A4, SCL → A5; VCC → +5V |
-| SSD1306 OLED module | U2 | I²C: SDA → A4, SCL → A5; VCC → +5V (shared bus) |
-| MENU button | SW1 | D2, with R1 (10 kΩ) pull-up and C1 debounce cap |
-| UP button | SW2 | D3, with R2 pull-up and C2 debounce cap |
-| DOWN button | SW3 | D4, with R3 pull-up and C3 debounce cap |
-| ALARM LED | D1 | D12 through R4 (1 kΩ) |
+| Part | Ref | Connects to | Firmware Function |
+| --- | --- | --- | --- |
+| Arduino Nano v3 | A1 | Main controller, powered over its USB port | Runs OLED UI, I²C polling, and LED alerts |
+| MAX30102 sensor module | U1 | I²C: SDA → A4, SCL → A5; VCC → +5V | Heart rate (BPM) & SpO₂ at `0x57` |
+| SSD1306 OLED module | U2 | I²C: SDA → A4, SCL → A5; VCC → +5V (shared bus) | 128×64 UI display at `0x3C` |
+| Button 1 (PCB: MENU) | SW1 | D2, with R1 (10 kΩ) pull-up and C1 (100 nF) debounce cap | **Hold / Resume** (`[HOLD]`) |
+| Button 2 (PCB: UP) | SW2 | D3, with R2 (10 kΩ) pull-up and C2 (100 nF) debounce cap | **Cycle Screens** (Live → Stats → Alerts) |
+| Button 3 (PCB: DOWN) | SW3 | D4, with R3 (10 kΩ) pull-up and C3 (100 nF) debounce cap | **Reset Stats / Mute LED** |
+| ALARM LED | D1 | D12 through R4 (1 kΩ) | Live BPM heartbeat pulse & rapid alert blink |
 
-Both modules share one I²C bus. Their addresses don't clash: 0x57 for the MAX30102 and 0x3C for the SSD1306. The full parts list is in [bom/BOM.csv](bom/BOM.csv).
+Both modules share one I²C bus. Their addresses don't clash: `0x57` for the MAX30102 and `0x3C` for the SSD1306. The full parts list is in [bom/BOM.csv](bom/BOM.csv).
 
 ## Schematic
 
@@ -43,9 +43,20 @@ Both modules share one I²C bus. Their addresses don't clash: 0x57 for the MAX30
 | :---: | :---: |
 | ![3D render](docs/images/render_3d.png) | ![Bare board](docs/images/render_3d_bare.png) |
 
+## Wokwi Simulation & Firmware (`simulation/`)
+
+The complete firmware and virtual hardware testbench live in [`simulation/`](simulation/):
+
+- **Custom MAX30102 Wokwi Chip (`max30102.chip.json`, `max30102.chip.c`):** Emulates an I²C sensor at address `0x57` with interactive Heart Rate (`40–180 BPM`) and SpO₂ (`80–100%`) sliders.
+- **3-Screen OLED Interface (`sketch.ino`):**
+  1. **Live Monitor:** Real-time BPM and SpO₂ readout with `[HOLD]` and `[ALT]` status flags.
+  2. **Session Stats:** Tracks `MIN`, `MAX`, `AVG` BPM, and sample count (resettable via `D4`).
+  3. **Alerts & LED:** Displays alert status, thresholds (`50–120 BPM`, `SpO₂ ≥ 92%`), and `D12` LED mute state.
+- **I²C Bus Recovery (`recoverI2CBus()`):** Sends 9 `SCL` clock pulses and a manual `STOP` condition at boot with a `400 kHz` I²C bus clock so resetting the Nano mid-frame never leaves the OLED stuck or torn.
+
 ## Folder layout
 
-```
+```text
 boards/01-pulse-monitor/
 ├── README.md
 ├── hardware/                     KiCad 9 project
@@ -58,9 +69,15 @@ boards/01-pulse-monitor/
 │       ├── New_Library.kicad_sym           custom MAX30102 + SSD1306 symbols
 │       └── Library.pretty/                 custom MAX30102 + SSD1306 footprints
 ├── bom/BOM.csv                   bill of materials
-└── docs/
-    ├── design-review.md          known issues and the pre-order checklist
-    └── images/                   schematic, layout and 3D renders
+├── docs/
+│   ├── design-review.md          known issues and the pre-order checklist
+│   └── images/                   schematic, layout, 3D renders, and DRC result
+└── simulation/                   Wokwi project & Arduino firmware
+    ├── sketch.ino                Arduino Nano firmware
+    ├── diagram.json              Wokwi breadboard & wiring diagram
+    ├── libraries.txt             Adafruit GFX & SSD1306 dependencies
+    ├── max30102.chip.json        custom Wokwi chip definition
+    └── max30102.chip.c           custom Wokwi I²C 0x57 sensor logic
 ```
 
 ## Opening the project
@@ -82,10 +99,10 @@ Suggested order settings: 2 layers, 1.6 mm FR-4, HASL finish, 1 oz copper.
 
 - [x] Finish routing and fill the GND pour
 - [x] Pass DRC (0 errors, 0 unconnected)
+- [x] Write firmware and simulate MAX30102 (`0x57`), OLED (`0x3C`), 3-button UI, and LED alerts in Wokwi
 - [ ] Check header pin order against the real modules ([design-review.md](docs/design-review.md))
 - [ ] Export Gerbers and order the first batch
 - [ ] Assemble, test, and add photos of the real board
-- [ ] Write firmware: read the MAX30102, show BPM and SpO₂ on the OLED, and use the buttons for menus and alarm limits
 
 ## What I learned
 
@@ -93,5 +110,6 @@ Suggested order settings: 2 layers, 1.6 mm FR-4, HASL finish, 1 oz copper.
 - **Ctrl+B unfills zones.** It's easy to press by accident.
 - **Change values in the schematic, then press F8.** Values edited only on the PCB get overwritten the next time you update the PCB from the schematic.
 - **Check the board stackup.** A new board defaulted to 4 copper layers, which costs several times as much to order as 2.
-- **A pull-up and a current-limiting resistor are different jobs.** 10 kΩ suits the button pull-ups, but the LED needs about 1 kΩ to be visible.
+- **A pull-up and a current-limiting resistor are different jobs.** 10 kΩ suits the button pull-ups, while the LED needs ~220–330 Ω for full brightness on 5 V (1 kΩ is safe but dim).
+- **Breadboard tactile switch orientation & I²C bus recovery matter during prototyping.** Rotating 4-pin switches across the center gap prevents permanent shorts to GND, and clocking `SCL` 9 times on boot prevents OLED lockups after mid-frame resets.
 - **An asterisk in the title bar means unsaved changes.** What's on screen isn't in the file until you press Ctrl+S.
