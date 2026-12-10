@@ -2,56 +2,100 @@
 
 # Board 02: Solar Microgrid & Load Controller
 
-![EAGLE](https://img.shields.io/badge/EAGLE-9.7-e05d44) ![MCU](https://img.shields.io/badge/MCU-Arduino%20Uno%20R3-00979d) ![Status](https://img.shields.io/badge/status-simulated%20%26%20EAGLE%20layout-brightgreen)
+![Wokwi](https://img.shields.io/badge/simulator-Wokwi-6b5ce7) ![EAGLE](https://img.shields.io/badge/EAGLE-9.7-e05d44) ![MCU](https://img.shields.io/badge/MCU-Arduino%20Uno%20R3-00979d) ![Status](https://img.shields.io/badge/status-Wokwi%20simulated%20%26%20EAGLE%20layout-brightgreen)
 
 **Dates:** December 2026  
-**Skill practised:** Multi-sensor analog interfacing (LDR, TMP36, dual potentiometers), priority load-shedding logic, custom bit-banged I²C LCD control, and EAGLE `.brd` + schematic documentation.
+**Skill practised:** Multi-sensor digital/analog interfacing (`DS18B20` 1-Wire, lux-calibrated LDR, dual slide potentiometers), priority load-shedding logic, non-blocking `millis()` control, flicker-free I²C LCD (`0x27`) diff caching, and Wokwi circuit verification.
 
-![Circuit Overview](docs/images/circuit_overview.png)
+![Wokwi Circuit Overview](docs/images/wokwi-circuit-overview.png)
+
+---
 
 ## What it does
 
-An **Arduino Uno R3** solar microgrid controller that allocates power across four priority DC load tiers (`Medical` 20 W, `Communication` 15 W, `Lighting` 25 W, and `Device charging` 30 W) using a solar-first, battery-second policy. It monitors irradiance via an LDR (`NIGHT`, `MORN`, `EVEN`, `SUNNY`), ambient temperature via a `TMP36` across 6 thermal bands (`-40°C` to `124°C`), load demand, and battery State-of-Charge (SOC), driving a `0x20` MCP23008 16×2 I²C LCD and a multi-level piezo alarm.
+An **Arduino Uno R3** solar microgrid controller simulated in **Wokwi** that allocates power across four priority DC load tiers (`Medical` 20 W, `Communication` 15 W, `Lighting` 25 W, and `Device charging` 30 W) using a solar-first, battery-second policy. It reads ambient irradiance in lux via a Wokwi LDR photoresistor module (`NIGHT`, `MORN`, `EVEN`, `SUNNY`), ambient temperature via a digital `DS18B20` 1-Wire sensor across 6 thermal bands (`-40°C` to `124°C`), load demand (`20–90 W`), and battery State-of-Charge (`0–100%`), driving a `0x27` I²C 16×2 LCD (`LiquidCrystal_I2C`) and a non-blocking multi-level piezo alarm.
 
-For full simulation galleries, thermal derating tables, and serial monitor controls (`S` Storm Mode, `N` Normal Mode, `A` Auto Demo), see the dedicated project repository: **[solar-microgrid-controller](https://github.com/hardikrawat910-byte/solar-microgrid-controller)**.
+For full thermal derating formulas, lux thresholds, and serial monitor controls (`S` Storm Mode, `N` Normal Mode, `A` Auto Demo), see the dedicated project repository: **[solar-microgrid-controller](https://github.com/hardikrawat910-byte/solar-microgrid-controller)**.
+
+---
 
 ## Key parts
 
 | Part | Ref | Arduino Pin | Notes |
 | --- | --- | --- | --- |
-| Arduino Uno R3 | `U1` | — | Main controller |
-| MCP23008 16×2 I²C LCD | `U2` | `A4` (SDA), `A5` (SCL) | Custom bit-banged I²C driver at `0x20` |
-| TMP36 Temperature Sensor | `U3` | `A3` | `-40°C` to `124°C` thermal derating & cold protection |
-| Photoresistor (LDR) + `10 kΩ` | `R6`, `RLDR` | `A2` | 4-tier solar irradiance sensing |
-| Dual `250 kΩ` Potentiometers | `Rpot1`, `Rpot2` | `A0`, `A1` | Load demand (`20–90 W`) and Battery SOC (`0–100%`) |
-| 4 Priority Load LEDs + `220 Ω` | `DMEDICAL`, `D1`–`D3`, `R1`–`R4` | `D2`–`D5` | Medical, Communication, Lighting, Device Charging |
-| Piezo Buzzer | `PIEZO1` | `D6` | Advisory (`600 Hz`), Storm (`800 Hz`), Critical (`1000 Hz`) |
+| Arduino Uno R3 | `uno` | — | Main controller |
+| 16×2 I²C LCD (`0x27`) | `lcd1` | `A4` (SDA), `A5` (SCL) | `LiquidCrystal_I2C` with flicker-free row diff caching |
+| DS18B20 + `4.7 kΩ` pull-up | `temp1`, `r5` | `A3` | 1-Wire digital temp (`-40°C` to `124°C`) + disconnect error handling |
+| Wokwi LDR Photoresistor Module | `ldr1` | `A2` (`AO`) | Converts analog voltage to lux (`NIGHT`/`MORN`/`EVEN`/`SUNNY`) |
+| Dual Slide Potentiometers | `pot1`, `pot2` | `A0`, `A1` | Load demand (`20–90 W`) and Battery SOC (`0–100%`) |
+| 4 Priority Load LEDs + `220 Ω` | `led1`–`led4`, `r1`–`r4` | `D6`, `D5`, `D4`, `D3` | Medical (`D6`), Communication (`D5`), Lighting (`D4`), Charging (`D3`) |
+| Piezo Buzzer | `bz1` | `D8` | Non-blocking Advisory (`600 Hz`), Storm (`800 Hz`), Critical (`1000 Hz`) |
 
-## Hardware & Firmware Files
+The full Wokwi parts list is in [`hardware/bom.csv`](hardware/bom.csv).
+
+---
+
+## Wokwi Simulation & Firmware (`simulation/`)
+
+The complete Wokwi circuit and Arduino firmware live in [`simulation/`](simulation/) (also runnable online at [wokwi.com/projects/483016405974745089](https://wokwi.com/projects/483016405974745089)):
+
+- **Non-Blocking `millis()` Scheduler (`sketch.ino`):** Runs the control loop every `250 ms`, serial telemetry every `1000 ms`, and non-blocking buzzer cadences (`4000 ms` advisory, `2500 ms` storm, `600 ms` critical) without stalling serial commands.
+- **Flicker-Free LCD Diff Cache (`lcdShowTwoLines()`):** Buffers `lastRow0` / `lastRow1` and only writes to `0x27` when a line changes.
+- **DS18B20 Disconnect Guard:** Detects `DEVICE_DISCONNECTED_C`, displays `TEMP ERR` / `T-- ` on the LCD, logs an `A3` pull-up warning on Serial, and falls back to `25.0°C` so loads stay safely controlled.
+- **Dependencies (`libraries.txt`):** `LiquidCrystal I2C`, `OneWire`, `DallasTemperature`.
+
+### Simulation States
+
+| Normal · Night (`17°C`, `S0`) | Normal · Morning (`17°C`, `S30`) | Normal · Evening (`17°C`, `S50`) | Normal · Sunny (`17°C`, `S100`) |
+| :---: | :---: | :---: | :---: |
+| ![Normal Night](docs/images/states/sim-normal-night.png) | ![Normal Morning](docs/images/states/sim-normal-morning.png) | ![Normal Evening](docs/images/states/sim-normal-evening.png) | ![Normal Sunny](docs/images/states/sim-normal-sunny.png) |
+
+<details>
+<summary>View Critical Cold (`-40°C`) & Critical Heat (`124°C`) Simulation States</summary>
+
+| Scenario | Night (`0%` Solar) | Morning (`30%` Solar) | Evening (`50%` Solar) | Sunny (`100%` Solar) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Critical Cold (`-40°C`)** | ![Crit Cold Night](docs/images/states/sim-crit-cold-night.png) | ![Crit Cold Morning](docs/images/states/sim-crit-cold-morning.png) | ![Crit Cold Evening](docs/images/states/sim-crit-cold-evening.png) | ![Crit Cold Sunny](docs/images/states/sim-crit-cold-sunny.png) |
+| **Critical Heat (`124°C`)** | ![Crit Heat Night](docs/images/states/sim-crit-heat-night.png) | *—* | ![Crit Heat Evening](docs/images/states/sim-crit-heat-evening.png) | ![Crit Heat Sunny](docs/images/states/sim-crit-heat-sunny.png) |
+
+</details>
+
+---
+
+## Folder layout
 
 ```text
 boards/02-solar-microgrid/
 ├── README.md
+├── simulation/                        Wokwi project & Arduino firmware
+│   ├── sketch.ino                     non-blocking microgrid controller sketch
+│   ├── diagram.json                   Wokwi breadboard, DS18B20, LDR & 0x27 LCD wiring
+│   ├── libraries.txt                  LiquidCrystal I2C, OneWire, DallasTemperature
+│   └── wokwi-project.txt              Wokwi project URL reference
 ├── hardware/
-│   ├── bom.csv                        bill of materials
-│   ├── solar_microgrid.brd            EAGLE 9.7 board layout
-│   └── solar_microgrid_schematic.pdf  schematic export
-├── firmware/
-│   └── Microgrid_and_Solar_Load_Controller.ino
+│   ├── bom.csv                        Wokwi simulation bill of materials
+│   ├── solar_microgrid.brd            legacy EAGLE 9.7 board layout export
+│   └── solar_microgrid_schematic.pdf  legacy schematic export
 └── docs/
     └── images/
-        ├── circuit_overview.png
-        └── circuit_wiring_legend.png
+        ├── wokwi-circuit-overview.png
+        └── states/                    11 verified Wokwi simulation state captures
 ```
+
+---
 
 ## Checks
 
-- [x] Firmware verified across 9 thermal/irradiance states (`-40°C` to `124°C`, Night/Evening/Sunny)
-- [x] BOM, schematic PDF, and EAGLE `.brd` layout exported
-- [ ] Convert EAGLE board export to a routed 2-layer KiCad 9 PCB with ground pours and screw terminals
+- [x] Migrated circuit & firmware from Tinkercad to Wokwi (`DS18B20` + `0x27` I²C LCD + LDR lux model)
+- [x] Verified across 11 Wokwi thermal/irradiance states (`-40°C`, `17°C`, `124°C` across `NIGHT`/`MORN`/`EVEN`/`SUNNY`)
+- [x] Legacy BOM, schematic PDF, and EAGLE `.brd` layout archived in `hardware/`
+- [ ] Convert layout to a routed 2-layer KiCad 9 PCB updated for `DS18B20`, `0x27` LCD header, and screw terminals
 - [ ] Run KiCad DRC (0 errors) and export Gerbers for fabrication
+
+---
 
 ## What I learned
 
-- **Bit-banging I²C (`MCP23008`)** teaches how open-drain `SDA`/`SCL` signaling, start/stop conditions, and 4-bit HD44780 LCD nibbles actually work under the hood.
-- **Explicit priority tiers and hysteresis/derating rules** prevent non-essential loads from starving critical medical/communication rails under extreme heat or cold.
+- **1-Wire sensors (`DS18B20`) beat raw analog thermistors/TMP36 for noisy breadboards:** Adding a `4.7 kΩ` pull-up on `DQ` and checking `DEVICE_DISCONNECTED_C` gives clean digital readings and explicit fault detection when a wire comes loose.
+- **Non-blocking `millis()` loops + LCD diff caching eliminate UI flicker and missed serial input:** Rewriting only changed LCD rows and scheduling buzzer tones via timestamps keeps the controller responsive even during critical alarms.
+- **Explicit priority tiers and thermal derating rules** prevent non-essential loads (`Device charging`) from starving critical `Medical` and `Communication` rails under extreme heat or cold.
