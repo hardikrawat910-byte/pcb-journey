@@ -17,6 +17,12 @@ fp-info-cache
 *.gbrjob
 !**/fabrication/**
 
+# Pulse monitor Gerber deliverables (keep duplicate .gbr and .gbrjob ignored)
+!boards/01-pulse-monitor/hardware/gerber/*.drl
+!boards/01-pulse-monitor/hardware/gerber/pulse-monitor-gerbers.zip
+boards/01-pulse-monitor/hardware/gerber/*.gbr
+boards/01-pulse-monitor/hardware/gerber/*.gbrjob
+
 # OS / editor
 .DS_Store
 Thumbs.db
