@@ -2,7 +2,7 @@
 
 # Board 02: Solar Microgrid & Load Controller
 
-![Wokwi](https://img.shields.io/badge/simulator-Wokwi-6b5ce7) ![EAGLE](https://img.shields.io/badge/EAGLE-9.7-e05d44) ![MCU](https://img.shields.io/badge/MCU-Arduino%20Uno%20R3-00979d) ![Status](https://img.shields.io/badge/status-Wokwi%20simulated%20%26%20EAGLE%20layout-brightgreen)
+![Wokwi](https://img.shields.io/badge/simulator-Wokwi-6b5ce7) ![KiCad](https://img.shields.io/badge/KiCad-9.0%20(WIP)-314cb0) ![EAGLE](https://img.shields.io/badge/EAGLE-9.7%20(legacy)-e05d44) ![Status](https://img.shields.io/badge/status-Wokwi%20simulated%20%7C%20PCB%20WIP%20(no%20Gerbers)-yellow)
 
 **Dates:** December 2026  
 **Skill practised:** Multi-sensor digital/analog interfacing (`DS18B20` 1-Wire, lux-calibrated LDR, dual slide potentiometers), priority load-shedding logic, non-blocking `millis()` control, flicker-free I²C LCD (`0x27`) diff caching, and Wokwi circuit verification.
@@ -74,6 +74,9 @@ boards/02-solar-microgrid/
 │   └── wokwi-project.txt              Wokwi project URL reference
 ├── hardware/
 │   ├── bom.csv                        Wokwi simulation bill of materials
+│   ├── SOLAR_MICRO.kicad_pro          KiCad 9 project (WIP)
+│   ├── SOLAR_MICRO.kicad_sch          KiCad 9 schematic (WIP, 3 ERC errors)
+│   ├── SOLAR_MICRO.kicad_pcb          KiCad 9 board (WIP, unrouted, no Edge.Cuts)
 │   ├── solar_microgrid.brd            legacy EAGLE 9.7 board layout export
 │   └── solar_microgrid_schematic.pdf  legacy schematic export
 └── docs/
@@ -89,8 +92,9 @@ boards/02-solar-microgrid/
 - [x] Migrated circuit & firmware from Tinkercad to Wokwi (`DS18B20` + `0x27` I²C LCD + LDR lux model)
 - [x] Verified across 11 Wokwi thermal/irradiance states (`-40°C`, `17°C`, `124°C` across `NIGHT`/`MORN`/`EVEN`/`SUNNY`)
 - [x] Legacy BOM, schematic PDF, and EAGLE `.brd` layout archived in `hardware/`
-- [ ] Convert layout to a routed 2-layer KiCad 9 PCB updated for `DS18B20`, `0x27` LCD header, and screw terminals
-- [ ] Run KiCad DRC (0 errors) and export Gerbers for fabrication
+- [ ] Complete KiCad 9 schematic (fix 3 ERC errors) and route 2-layer PCB (`Edge.Cuts` outline, `DS18B20`, `0x27` LCD header, screw terminals)
+- [ ] Pass KiCad DRC (0 errors, 0 unconnected items)
+- [ ] Export Gerber & Excellon drill files into `hardware/gerber/` for fabrication
 
 ---
 

@@ -2,7 +2,7 @@
 
 # Board 01: Pulse Monitor, my first PCB
 
-![First PCB](https://img.shields.io/badge/milestone-my%20first%20PCB-ff69b4) ![KiCad](https://img.shields.io/badge/KiCad-9.0-314cb0) ![Layers](https://img.shields.io/badge/board-82%20x%2049%20mm-2ea043) ![Status](https://img.shields.io/badge/status-DRC%20clean%20%26%20Wokwi%20simulated-brightgreen)
+![First PCB](https://img.shields.io/badge/milestone-my%20first%20PCB-ff69b4) ![KiCad](https://img.shields.io/badge/KiCad-9.0-314cb0) ![Layers](https://img.shields.io/badge/board-82%20x%2049%20mm-2ea043) ![Status](https://img.shields.io/badge/status-DRC%20clean%2C%20simulated%20%26%20Gerbers%20ready-brightgreen)
 
 This is my first PCB, designed from scratch in KiCad 9 on 12–13 October 2026 and simulated with working firmware in Wokwi in December 2026. It is a carrier board that joins an **Arduino Nano**, a **MAX30102** heart-rate and SpO₂ sensor, a **0.96" SSD1306 OLED**, and three control buttons with an alarm/heartbeat LED.
 
@@ -11,7 +11,7 @@ Designed by **Hardik Rawat**.
 ![3D render](docs/images/render_3d.png)
 
 > [!NOTE]
-> **Status: routing complete (DRC 0 errors) & Wokwi firmware simulation verified; not yet fabricated.** Every net is connected and the GND pour is filled on both layers. It is a 2-layer board. Before ordering, the main thing left is to confirm that the header pin order matches the real modules. The full list and a pre-order checklist are in [docs/design-review.md](docs/design-review.md).
+> **Status: routing complete (DRC 0 errors), Wokwi firmware simulation verified, and Gerber/Excellon drill files exported in [`hardware/gerber/`](hardware/gerber/); not yet fabricated.** Every net is connected and the GND pour is filled on both layers. It is a 2-layer board. Before ordering, the main thing left is to confirm that the header pin order matches the real modules. The full list and a pre-order checklist are in [docs/design-review.md](docs/design-review.md).
 
 ---
 
@@ -65,6 +65,10 @@ boards/01-pulse-monitor/
 │   ├── Praticenew.kicad_pcb      board layout
 │   ├── sym-lib-table             project symbol library table
 │   ├── fp-lib-table              project footprint library table
+│   ├── gerber/                   exported Protel Gerbers, drill files & zip archive
+│   │   ├── pulse-monitor-gerbers.zip
+│   │   ├── Praticenew-PTH.drl / Praticenew-NPTH.drl
+│   │   └── README.md             layer-to-extension fab mapping
 │   └── libraries/
 │       ├── New_Library.kicad_sym           custom MAX30102 + SSD1306 symbols
 │       └── Library.pretty/                 custom MAX30102 + SSD1306 footprints
@@ -92,7 +96,7 @@ boards/01-pulse-monitor/
 1. In the PCB editor, fill the zones (**B**) and run DRC until it shows 0 errors.
 2. Go to File → Fabrication Outputs → Gerbers, and export F.Cu, B.Cu, F.Mask, B.Mask, F.Silkscreen, B.Silkscreen and Edge.Cuts.
 3. Click **Generate Drill Files** (Excellon, PTH and NPTH merged).
-4. Zip the outputs into `fabrication/` and check them in a Gerber viewer before uploading to a fab house.
+4. Zip the outputs into `hardware/gerber/` and check them in a Gerber viewer before uploading to a fab house (already exported to [`hardware/gerber/pulse-monitor-gerbers.zip`](hardware/gerber/pulse-monitor-gerbers.zip)).
 
 Suggested order settings: 2 layers, 1.6 mm FR-4, HASL finish, 1 oz copper.
 
@@ -102,7 +106,8 @@ Suggested order settings: 2 layers, 1.6 mm FR-4, HASL finish, 1 oz copper.
 - [x] Pass DRC (0 errors, 0 unconnected)
 - [x] Write firmware and simulate MAX30102 (`0x57`), OLED (`0x3C`), 3-button UI, and LED alerts in Wokwi
 - [ ] Check header pin order against the real modules ([design-review.md](docs/design-review.md))
-- [ ] Export Gerbers and order the first batch
+- [x] Export Gerber & Excellon drill files into [`hardware/gerber/`](hardware/gerber/)
+- [ ] Order the first batch
 - [ ] Assemble, test, and add photos of the real board
 
 ## What I learned

@@ -57,4 +57,5 @@ No `PWR_FLAG` is placed, so ERC reports "power pin not driven" on GND.
 - [ ] ERC: 0 errors
 - [x] DRC: 0 errors, 0 unconnected items (1 footprint-library warning, see above)
 - [ ] Footprint pin order checked against the real modules
-- [ ] Gerbers and drill files exported to `fabrication/` and checked in a Gerber viewer
+- [x] Gerbers and drill files exported to `hardware/gerber/`
+- [ ] Gerbers checked in a Gerber viewer

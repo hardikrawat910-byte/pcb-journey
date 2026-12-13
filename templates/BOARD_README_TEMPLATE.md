@@ -34,6 +34,7 @@
 - [ ] ERC: 0 errors
 - [ ] DRC: 0 errors, 0 unconnected (screenshot in `docs/images/drc_result.png`)
 - [ ] Footprints checked against the real parts and datasheets
+- [ ] Gerber & Excellon drill files exported to `hardware/gerber/`
 - [ ] Gerbers checked in a Gerber viewer
 
 ## What I learned

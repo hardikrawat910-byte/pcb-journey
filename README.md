@@ -2,14 +2,14 @@
 
 ![Boards](https://img.shields.io/badge/boards-2-ff69b4) ![KiCad](https://img.shields.io/badge/KiCad-9.0-314cb0) ![Started](https://img.shields.io/badge/started-Oct%202026-2ea043)
 
-I'm **Hardik Rawat**, and this repo is my log of learning PCB and hardware design. Each board practises new skills and includes design files, BOMs, simulations, reviews of what went wrong, and what I learned. Each completed PCB project also has its own dedicated standalone repository.
+I'm **Hardik Rawat**, and this repo is my log of learning PCB and hardware design. Each board practises new skills and includes design files, BOMs, simulations, reviews of what went wrong, and what I learned. Each board project also has its own dedicated standalone repository.
 
 ## Boards
 
 | # | Board | Dates | New skill practised | Status | Standalone Repo |
 | :-: | --- | --- | --- | --- | :---: |
-| 01 | [Pulse Monitor](boards/01-pulse-monitor/) | Oct – Dec 2026 | First full schematic → layout flow in KiCad 9: custom symbols & footprints, GND pour, 2-layer stackup, Wokwi custom I²C chip & firmware simulation | ✅ DRC clean & simulated | [pulse-board](https://github.com/hardikrawat910-byte/pulse-board) |
-| 02 | [Solar Microgrid Controller](boards/02-solar-microgrid/) | Dec 2026 | Priority load-shedding controller, Wokwi simulation (`DS18B20` 1-Wire, LDR lux sensing, `0x27` I²C LCD, non-blocking `millis()`), EAGLE board export | ✅ Wokwi simulated & EAGLE layout | [solar-microgrid-controller](https://github.com/hardikrawat910-byte/solar-microgrid-controller) |
+| 01 | [Pulse Monitor](boards/01-pulse-monitor/) | Oct – Dec 2026 | First full schematic → layout flow in KiCad 9: custom symbols & footprints, GND pour, 2-layer stackup, Wokwi custom I²C chip & firmware simulation | 🔧 DRC clean, simulated & Gerbers ready (awaiting fab) | [pulse-board](https://github.com/hardikrawat910-byte/pulse-board) |
+| 02 | [Solar Microgrid Controller](boards/02-solar-microgrid/) | Dec 2026 | Priority load-shedding controller, Wokwi simulation (`DS18B20` 1-Wire, LDR lux sensing, `0x27` I²C LCD, non-blocking `millis()`), EAGLE export & KiCad 9 WIP | 🚧 Wokwi simulated; KiCad PCB WIP (Gerbers pending) | [solar-microgrid-controller](https://github.com/hardikrawat910-byte/solar-microgrid-controller) |
 
 | 01 · Pulse Monitor | 02 · Solar Microgrid Controller |
 | :---: | :---: |
@@ -22,7 +22,7 @@ The roadmap below is a rough order. Each new board should tick off at least one 
 - [x] Schematic capture, custom symbols, custom footprints
 - [x] Copper pours, a 2-layer stackup, passing DRC
 - [x] Firmware verification & sensor simulation (Wokwi)
-- [ ] Ordering a board and assembling it (Gerbers, drill files, BOM)
+- [ ] Ordering a board and assembling it (Gerbers, drill files, BOM) — Board 01 Gerbers ready in `hardware/gerber/`; ordering & assembly pending
 - [ ] SMD parts (0805 to 0603) and hand soldering
 - [ ] On-board power: an LDO, then a buck converter, laid out to its datasheet
 - [ ] A bare microcontroller instead of a dev module (ESP32 or ATmega with its support parts)
@@ -40,13 +40,13 @@ The roadmap below is a rough order. Each new board should tick off at least one 
 ├── boards/
 │   ├── 01-pulse-monitor/         Board 01 — Pulse Monitor PCB (Arduino Nano + MAX30102 + OLED)
 │   │   ├── README.md             board overview, images, firmware notes, what I learned
-│   │   ├── hardware/             KiCad 9 project and local libraries
+│   │   ├── hardware/             KiCad 9 project, local libraries, and Gerbers (`hardware/gerber/`)
 │   │   ├── bom/                  bill of materials
 │   │   ├── docs/                 design review and images
 │   │   └── simulation/           Wokwi circuit, custom MAX30102 chip, and Arduino firmware
 │   └── 02-solar-microgrid/       Board 02 — Solar Microgrid & Load Controller (Arduino Uno)
 │       ├── README.md             board overview, control logic, and Wokwi notes
-│       ├── hardware/             EAGLE .brd layout, schematic PDF, and BOM
+│       ├── hardware/             KiCad 9 WIP files, legacy EAGLE .brd, schematic PDF, and BOM (Gerbers pending)
 │       ├── simulation/           Wokwi circuit, libraries, and Arduino Uno sketch
 │       └── docs/                 Wokwi circuit overview and 11 state screenshots
 └── templates/
